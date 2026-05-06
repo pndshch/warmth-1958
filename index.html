@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ぬくもり1958 — Warmth 1958</title>
+<meta name="description" content="2026年、パンチくん。1958年、ハーロウ博士。70年を超えて同じことを教えてくれる小さな実験。">
+<meta property="og:title" content="ぬくもり1958 / Warmth 1958">
+<meta property="og:description" content="ぬのママと針金ママ。あなたはどちらに駆け寄りますか？ 3分間の接触安寧の実験。">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+  }
+  body {
+    font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
+    background: radial-gradient(ellipse at top, #2a1f3d 0%, #16101f 60%, #0a0612 100%);
+    color: #f5e9d8;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 16px 12px;
+    position: relative;
+    letter-spacing: 0.02em;
+  }
+
+  .lang-switch {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    gap: 2px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 3px;
+    z-index: 50;
+  }
+  .lang-btn {
+    background: transparent;
+    border: none;
+    color: rgba(245,233,216,0.55);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 5px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .lang-btn.active {
+    background: #c9836b;
+    color: #fff;
+  }
+
+  .scene {
+    width: 100%;
+    max-width: 460px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding-top: 30px;
+  }
+
+  /* ── Title screen ── */
+  .scene-title h1 {
+    font-size: clamp(34px, 9vw, 48px);
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-align: center;
+    background: linear-gradient(180deg, #f5e9d8 0%, #c9836b 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 4px;
+    text-shadow: 0 2px 24px rgba(201, 131, 107, 0.2);
+  }
+  .scene-title h2 {
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(245,233,216,0.55);
+    letter-spacing: 0.15em;
+    margin-bottom: 12px;
+  }
+  .scene-title .lede {
+    font-size: 14px;
+    line-height: 1.85;
+    text-align: center;
+    color: rgba(245,233,216,0.85);
+    max-width: 360px;
+    padding: 0 8px;
+  }
+  .scene-title .lede em {
+    font-style: normal;
+    color: #ffd9a8;
+    font-weight: 600;
+  }
+
+  .start-btn, .next-btn {
+    margin-top: 6px;
+    padding: 16px 38px;
+    background: linear-gradient(180deg, #c9836b 0%, #a85c45 100%);
+    color: #fff;
+    border: none;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(168, 92, 69, 0.5),
+                inset 0 1px 0 rgba(255,255,255,0.2);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .start-btn:active, .next-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 8px rgba(168,92,69,0.4);
+  }
+
+  /* ── Intro / Reveal cards ── */
+  .narrative {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 22px 20px;
+    width: 100%;
+    line-height: 1.85;
+  }
+  .narrative .label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.25em;
+    color: #c9836b;
+    margin-bottom: 8px;
+  }
+  .narrative .label.alt { color: #8db3ff; }
+  .narrative h3 {
+    font-size: 18px;
+    margin-bottom: 10px;
+    color: #ffd9a8;
+    line-height: 1.4;
+  }
+  .narrative p {
+    font-size: 14px;
+    color: rgba(245,233,216,0.8);
+    margin-bottom: 8px;
+  }
+  .narrative p.tiny {
+    font-size: 11px;
+    color: rgba(245,233,216,0.45);
+    margin-top: 6px;
+  }
+
+  /* ── Game scene ── */
+  .game-shell {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 12px;
+  }
+  .stats-bar {
+    width: 100%;
+    display: flex;
+    gap: 10px;
+  }
+  .stat {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 8px 10px;
+  }
+  .stat-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: rgba(245,233,216,0.55);
+    margin-bottom: 4px;
+  }
+  .stat-fill-wrap {
+    height: 6px;
+    background: rgba(0,0,0,0.4);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .stat-fill {
+    height: 100%;
+    transition: width .5s cubic-bezier(.34,1.32,.64,1);
+    border-radius: 3px;
+  }
+  .stat-heart .stat-fill { background: linear-gradient(90deg, #f87171, #ec4899); }
+  .stat-body .stat-fill  { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+  .stat-round {
+    font-size: 10px;
+    text-align: center;
+    color: rgba(245,233,216,0.45);
+    letter-spacing: 0.2em;
+    margin-top: 2px;
+    width: 100%;
+  }
+
+  .stage {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-height: 56vh;
+    background: linear-gradient(180deg, #1a132a 0%, #2a1f3d 50%, #382a52 100%);
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 0 60px rgba(0,0,0,0.5);
+  }
+  .stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(255,217,168,0.05) 0%, transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(141,179,255,0.04) 0%, transparent 40%);
+    pointer-events: none;
+  }
+  .floor {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 28%;
+    background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.4) 100%);
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .mother {
+    position: absolute;
+    bottom: 6%;
+    width: 38%;
+    cursor: pointer;
+    transition: transform .25s;
+  }
+  .mother.left { left: 6%; }
+  .mother.right { right: 6%; }
+  .mother:active { transform: scale(0.96); }
+  .mother.dim { opacity: 0.4; }
+  .mother-label {
+    position: absolute;
+    top: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(245,233,216,0.7);
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .baby {
+    position: absolute;
+    bottom: 8%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 24%;
+    transition: left .6s cubic-bezier(.65,-0.05,.4,1.4),
+                transform .6s cubic-bezier(.65,-0.05,.4,1.4),
+                bottom .6s ease;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+  }
+  .baby.to-left  { left: 25%; }
+  .baby.to-right { left: 75%; }
+  .baby.tremble { animation: tremble .15s linear 8; }
+  @keyframes tremble {
+    0%,100% { transform: translateX(calc(-50% + 0px)); }
+    25% { transform: translateX(calc(-50% - 3px)); }
+    75% { transform: translateX(calc(-50% + 3px)); }
+  }
+
+  .stress-banner {
+    position: absolute;
+    top: 5%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-align: center;
+    max-width: 90%;
+    line-height: 1.4;
+    opacity: 0;
+    transition: opacity .3s, transform .3s;
+  }
+  .stress-banner.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(2px);
+  }
+  .stress-icon {
+    font-size: 20px;
+    margin-right: 4px;
+    vertical-align: -2px;
+  }
+
+  .feedback {
+    position: absolute;
+    bottom: 8%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.7);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity .25s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 5;
+  }
+  .feedback.good { color: #ffd9a8; border: 1px solid rgba(201,131,107,0.5); }
+  .feedback.show { opacity: 1; }
+
+  .lightning, .snow, .shadow-fx {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .25s;
+  }
+  .lightning.show { opacity: 1; animation: flash .8s 1; }
+  @keyframes flash {
+    0%,100% { opacity: 0; }
+    10%, 30% { opacity: 0.9; background: rgba(255,255,255,0.5); }
+  }
+  .snow.show { opacity: 1; }
+  .snowflake {
+    position: absolute;
+    color: #b8d4ff;
+    font-size: 14px;
+    animation: fall 2s linear infinite;
+  }
+  @keyframes fall {
+    from { transform: translateY(-20px); opacity: 0; }
+    20% { opacity: 1; }
+    to { transform: translateY(360px); opacity: 0; }
+  }
+
+  /* ── Result screen ── */
+  .result {
+    width: 100%;
+    text-align: center;
+  }
+  .result h2 {
+    font-size: 22px;
+    color: #ffd9a8;
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+  .result .data-box {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 18px;
+    margin: 14px 0;
+  }
+  .data-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    font-size: 13px;
+  }
+  .data-row .k { color: rgba(245,233,216,0.6); }
+  .data-row .v { color: #ffd9a8; font-weight: 700; }
+  .data-row .v.big { font-size: 22px; color: #c9836b; }
+  .data-row .v.small { font-size: 11px; color: rgba(245,233,216,0.5); }
+
+  .quote {
+    font-size: 14px;
+    line-height: 1.85;
+    color: rgba(245,233,216,0.9);
+    padding: 14px 18px;
+    border-left: 3px solid #c9836b;
+    background: rgba(201,131,107,0.05);
+    margin: 16px 0;
+    text-align: left;
+    border-radius: 0 8px 8px 0;
+  }
+
+  .footer {
+    position: absolute;
+    bottom: 8px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 9px;
+    color: rgba(245,233,216,0.25);
+    letter-spacing: 0.1em;
+  }
+  .footer a { color: rgba(245,233,216,0.4); text-decoration: none; }
+
+  .hidden { display: none !important; }
+
+  @media (max-height: 700px) {
+    .scene-title h1 { font-size: 32px; }
+    .scene-title .lede { font-size: 13px; }
+    .narrative { padding: 16px; }
+    .narrative h3 { font-size: 16px; }
+    .narrative p { font-size: 13px; }
+    .scene { gap: 12px; padding-top: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="lang-switch">
+  <button class="lang-btn active" data-lang="ja">JA</button>
+  <button class="lang-btn" data-lang="en">EN</button>
+</div>
+
+<!-- ===== Title scene ===== -->
+<div class="scene scene-title" id="scene-title">
+  <h1 data-i18n="title">ぬくもり1958</h1>
+  <h2 data-i18n="subtitle">WARMTH · 1958</h2>
+  <p class="lede" data-i18n="lede">
+    2026年2月、市川市動植物園。<br>
+    生後5か月の<em>パンチくん</em>は、<br>
+    与えられたぬいぐるみを<br>
+    片時も離さなかった。<br><br>
+    その姿を見て、<br>
+    70年前の実験を思い出した。
+  </p>
+  <button class="start-btn" id="btn-intro" data-i18n="btnNext">つづける →</button>
+</div>
+
+<!-- ===== Intro scene ===== -->
+<div class="scene hidden" id="scene-intro">
+  <div class="narrative">
+    <div class="label" data-i18n="introLabel1">1958 — ハリー・ハーロウ</div>
+    <h3 data-i18n="introH1">「愛とはミルクの取引ではない」</h3>
+    <p data-i18n="introP1">
+      当時の心理学は、赤ちゃんが母を愛すのは「乳をくれるから」と教えていた。
+      ハーロウ博士はそれを疑い、生まれたての赤ちゃんザルに2人の「母」を用意した——
+    </p>
+    <p data-i18n="introP2">
+      <strong>針金ママ</strong>: 体は冷たい針金。でも、ミルクを出す。<br>
+      <strong>ぬのママ</strong>: ふわふわの布。でも、何も出ない。
+    </p>
+    <p data-i18n="introP3">
+      赤ちゃんはどちらを選んだのか——あなたが、その赤ちゃんになって体験する。
+    </p>
+  </div>
+  <button class="next-btn" id="btn-start" data-i18n="btnPlay">実験を始める ▶</button>
+</div>
+
+<!-- ===== Game scene ===== -->
+<div class="scene game-shell hidden" id="scene-game">
+  <div class="stats-bar">
+    <div class="stat stat-heart">
+      <div class="stat-label" data-i18n="statHeart">こころ COMFORT</div>
+      <div class="stat-fill-wrap"><div class="stat-fill" id="fill-heart" style="width:50%"></div></div>
+    </div>
+    <div class="stat stat-body">
+      <div class="stat-label" data-i18n="statBody">からだ NUTRITION</div>
+      <div class="stat-fill-wrap"><div class="stat-fill" id="fill-body" style="width:50%"></div></div>
+    </div>
+  </div>
+  <div class="stat-round" id="round-counter">— / —</div>
+
+  <div class="stage" id="stage">
+    <div class="lightning" id="fx-lightning"></div>
+    <div class="snow" id="fx-snow"></div>
+    <div class="shadow-fx" id="fx-shadow"></div>
+
+    <div class="stress-banner" id="stress-banner">
+      <span class="stress-icon" id="stress-icon">⚡</span>
+      <span id="stress-text">大きな音！</span>
+    </div>
+
+    <!-- Wire mother (left) -->
+    <div class="mother left" id="mom-wire" data-mom="wire">
+      <div class="mother-label" data-i18n="momWire">針金ママ・ミルク</div>
+      <svg viewBox="0 0 100 140" width="100%" height="auto">
+        <!-- frame -->
+        <rect x="38" y="10" width="24" height="6" fill="#7a7a8a" rx="2"/>
+        <line x1="50" y1="16" x2="50" y2="120" stroke="#9999aa" stroke-width="3"/>
+        <!-- horizontal bars -->
+        <line x1="20" y1="40" x2="80" y2="40" stroke="#9999aa" stroke-width="2"/>
+        <line x1="20" y1="60" x2="80" y2="60" stroke="#9999aa" stroke-width="2"/>
+        <line x1="20" y1="80" x2="80" y2="80" stroke="#9999aa" stroke-width="2"/>
+        <line x1="20" y1="100" x2="80" y2="100" stroke="#9999aa" stroke-width="2"/>
+        <!-- diagonal bars -->
+        <line x1="20" y1="40" x2="20" y2="100" stroke="#9999aa" stroke-width="2"/>
+        <line x1="80" y1="40" x2="80" y2="100" stroke="#9999aa" stroke-width="2"/>
+        <line x1="35" y1="40" x2="35" y2="100" stroke="#9999aa" stroke-width="2"/>
+        <line x1="65" y1="40" x2="65" y2="100" stroke="#9999aa" stroke-width="2"/>
+        <!-- "head" - geometric -->
+        <circle cx="50" cy="32" r="10" fill="#6a6a78" stroke="#aaa" stroke-width="1"/>
+        <circle cx="46" cy="30" r="1.5" fill="#222"/>
+        <circle cx="54" cy="30" r="1.5" fill="#222"/>
+        <!-- milk bottle -->
+        <rect x="42" y="65" width="16" height="20" fill="#f0e6d2" rx="2" stroke="#bba47a" stroke-width="1"/>
+        <rect x="46" y="60" width="8" height="6" fill="#d4c19e" rx="1"/>
+        <ellipse cx="50" cy="68" rx="5" ry="3" fill="#fff" opacity="0.7"/>
+        <!-- base -->
+        <rect x="30" y="120" width="40" height="6" fill="#6a6a78" rx="1"/>
+      </svg>
+    </div>
+
+    <!-- Cloth mother (right) -->
+    <div class="mother right" id="mom-cloth" data-mom="cloth">
+      <div class="mother-label" data-i18n="momCloth">ぬのママ・ふわふわ</div>
+      <svg viewBox="0 0 100 140" width="100%" height="auto">
+        <!-- pole -->
+        <line x1="50" y1="10" x2="50" y2="120" stroke="#7a4a3a" stroke-width="2"/>
+        <!-- cloth body (fluffy plush) -->
+        <ellipse cx="50" cy="80" rx="32" ry="35" fill="#d4a784"/>
+        <ellipse cx="50" cy="80" rx="28" ry="31" fill="#e8c4a0"/>
+        <ellipse cx="50" cy="76" rx="22" ry="25" fill="#f0d2b0"/>
+        <!-- soft texture -->
+        <circle cx="35" cy="70" r="3" fill="#d4a784" opacity="0.5"/>
+        <circle cx="65" cy="73" r="3" fill="#d4a784" opacity="0.5"/>
+        <circle cx="40" cy="90" r="2.5" fill="#d4a784" opacity="0.5"/>
+        <circle cx="60" cy="92" r="2.5" fill="#d4a784" opacity="0.5"/>
+        <circle cx="50" cy="100" r="3" fill="#d4a784" opacity="0.5"/>
+        <!-- head -->
+        <circle cx="50" cy="38" r="14" fill="#f0d2b0"/>
+        <circle cx="50" cy="38" r="11" fill="#f5dbb8"/>
+        <!-- gentle eyes -->
+        <ellipse cx="45" cy="38" rx="1.5" ry="2" fill="#3a2a1a"/>
+        <ellipse cx="55" cy="38" rx="1.5" ry="2" fill="#3a2a1a"/>
+        <!-- soft smile -->
+        <path d="M 45 44 Q 50 47 55 44" stroke="#a86848" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        <!-- ears -->
+        <circle cx="38" cy="32" r="4" fill="#d4a784"/>
+        <circle cx="62" cy="32" r="4" fill="#d4a784"/>
+        <!-- arms (open for hug) -->
+        <ellipse cx="22" cy="72" rx="8" ry="14" fill="#e8c4a0" transform="rotate(-25 22 72)"/>
+        <ellipse cx="78" cy="72" rx="8" ry="14" fill="#e8c4a0" transform="rotate(25 78 72)"/>
+        <!-- base -->
+        <rect x="30" y="120" width="40" height="6" fill="#7a4a3a" rx="1"/>
+      </svg>
+    </div>
+
+    <!-- Baby monkey (Punch-kun-inspired Japanese macaque) -->
+    <div class="baby" id="baby">
+      <svg viewBox="0 0 100 110" width="100%" height="auto">
+        <!-- body -->
+        <ellipse cx="50" cy="70" rx="22" ry="26" fill="#9a7560"/>
+        <ellipse cx="50" cy="72" rx="16" ry="20" fill="#c19a82"/>
+        <!-- legs -->
+        <ellipse cx="38" cy="92" rx="6" ry="10" fill="#8a6550"/>
+        <ellipse cx="62" cy="92" rx="6" ry="10" fill="#8a6550"/>
+        <!-- arms -->
+        <ellipse cx="28" cy="68" rx="6" ry="14" fill="#8a6550" transform="rotate(-15 28 68)"/>
+        <ellipse cx="72" cy="68" rx="6" ry="14" fill="#8a6550" transform="rotate(15 72 68)"/>
+        <!-- head -->
+        <circle cx="50" cy="32" r="22" fill="#9a7560"/>
+        <!-- face (lighter, characteristic of Japanese macaque) -->
+        <ellipse cx="50" cy="36" rx="14" ry="15" fill="#f4c8a8"/>
+        <ellipse cx="50" cy="42" rx="9" ry="6" fill="#e8a888"/>
+        <!-- ears -->
+        <ellipse cx="28" cy="30" rx="5" ry="6" fill="#8a6550"/>
+        <ellipse cx="72" cy="30" rx="5" ry="6" fill="#8a6550"/>
+        <ellipse cx="28" cy="30" rx="2" ry="3" fill="#f4c8a8"/>
+        <ellipse cx="72" cy="30" rx="2" ry="3" fill="#f4c8a8"/>
+        <!-- big curious eyes -->
+        <ellipse cx="44" cy="32" rx="2.5" ry="3.5" fill="#1a0f08"/>
+        <ellipse cx="56" cy="32" rx="2.5" ry="3.5" fill="#1a0f08"/>
+        <ellipse cx="44.5" cy="31" rx="0.8" ry="1.2" fill="#fff"/>
+        <ellipse cx="56.5" cy="31" rx="0.8" ry="1.2" fill="#fff"/>
+        <!-- small nose -->
+        <ellipse cx="50" cy="40" rx="1.2" ry="1.5" fill="#a86848"/>
+        <!-- tiny mouth -->
+        <path d="M 47 45 Q 50 47 53 45" stroke="#a86848" stroke-width="0.8" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+  </div>
+</div>
+
+<!-- ===== Reveal scene ===== -->
+<div class="scene hidden" id="scene-reveal">
+  <div class="result">
+    <h2 data-i18n="revealH">ハーロウの実験では...</h2>
+
+    <div class="data-box">
+      <div class="data-row">
+        <span class="k" data-i18n="rowYouCloth">あなたが「ぬのママ」を選んだ</span>
+        <span class="v big" id="player-cloth">0</span>
+      </div>
+      <div class="data-row">
+        <span class="k" data-i18n="rowYouWire">「針金ママ」を選んだ</span>
+        <span class="v big" id="player-wire">0</span>
+      </div>
+      <div class="data-row">
+        <span class="k" data-i18n="rowOptimal">最適なケアの達成度</span>
+        <span class="v" id="player-score">—</span>
+      </div>
+    </div>
+
+    <p class="quote" data-i18n="revealQ1">
+      ハーロウが観察した子ザルは、1日の<strong style="color:#ffd9a8">17〜18時間</strong>を「ぬのママ」と過ごし、針金ママには<strong style="color:#ffd9a8">わずか1時間</strong>——ミルクを飲むときだけ立ち寄った。怖いものを見せると、迷わず布のママにしがみついた。
+    </p>
+
+    <div class="data-box" style="background:rgba(201,131,107,0.06); border-color: rgba(201,131,107,0.25);">
+      <div class="data-row">
+        <span class="k" data-i18n="rowHarlowCloth">ハーロウの子ザル · 布</span>
+        <span class="v" style="color:#ffd9a8">17h <span class="small">/ day</span></span>
+      </div>
+      <div class="data-row">
+        <span class="k" data-i18n="rowHarlowWire">ハーロウの子ザル · 針金</span>
+        <span class="v" style="color:rgba(245,233,216,0.5)">1h <span class="small">/ day</span></span>
+      </div>
+    </div>
+
+    <button class="next-btn" id="btn-reflect" data-i18n="btnReflect">最後に →</button>
+  </div>
+</div>
+
+<!-- ===== Reflect scene ===== -->
+<div class="scene hidden" id="scene-reflect">
+  <div class="result">
+    <h2 data-i18n="reflectH">愛は「食」より深い。</h2>
+
+    <p class="quote" data-i18n="reflectQ">
+      パンチくんが2026年に教えてくれたこと、ハーロウが1958年に証明したこと——<br>
+      <strong>誰かが安全で、暖かくて、いつもそこにいる</strong>。それは栄養とは別の、<em style="color:#ffd9a8;font-style:normal">独立した必要</em>だった。<br><br>
+      私たちが「ぬいぐるみを抱きしめる」のは、子どもじみた習慣じゃない。70年前から、それは正しい行為だった。
+    </p>
+
+    <div class="data-box" style="text-align:left; border-color: rgba(141,179,255,0.25); background: rgba(141,179,255,0.04);">
+      <div class="label" style="font-size:9px;letter-spacing:0.2em;color:#8db3ff;font-weight:800;margin-bottom:8px;" data-i18n="askLabel">そして、ひとつだけ</div>
+      <p style="font-size:14px;color:rgba(245,233,216,0.85);line-height:1.7;" data-i18n="askText">
+        あなたの「ぬのママ」は、まだそこにいますか？<br>
+        ぬいぐるみでも、人でも、ペットでも、毛布でも。<br>
+        それを、今日のうちに、少しだけ大事にしてみてください。
+      </p>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top:14px;">
+      <button class="next-btn" id="btn-restart" style="flex:1;background:rgba(255,255,255,0.08);" data-i18n="btnRestart">もう一度</button>
+      <a class="next-btn" href="https://pndshch.github.io/" style="flex:1;background:rgba(201,131,107,0.2);text-decoration:none;display:flex;align-items:center;justify-content:center;" data-i18n="btnHub">ほかの実験へ</a>
+    </div>
+
+    <p style="font-size:10px;color:rgba(245,233,216,0.3);margin-top:18px;letter-spacing:0.05em;line-height:1.6;" data-i18n="footnote">
+      Harlow, H. F. (1958). "The Nature of Love." American Psychologist, 13(12).<br>
+      パンチくん: 2026年2月、千葉県市川市動植物園。
+    </p>
+  </div>
+</div>
+
+<div class="footer">
+  Pinda Lab · 2026 · <a href="https://pndshch.github.io/">pndshch.github.io</a>
+</div>
+
+<script>
+'use strict';
+
+// ── i18n ─────────────────────────────────────────────────
+const I18N = {
+  ja: {
+    title: "ぬくもり1958",
+    subtitle: "WARMTH · 1958",
+    lede: '2026年2月、市川市動植物園。<br>生後5か月の<em>パンチくん</em>は、<br>与えられたぬいぐるみを<br>片時も離さなかった。<br><br>その姿を見て、<br>70年前の実験を思い出した。',
+    btnNext: "つづける →",
+    btnPlay: "実験を始める ▶",
+    introLabel1: "1958 — ハリー・ハーロウ",
+    introH1: "「愛とはミルクの取引ではない」",
+    introP1: '当時の心理学は、赤ちゃんが母を愛すのは「乳をくれるから」と教えていた。ハーロウ博士はそれを疑い、生まれたての赤ちゃんザルに2人の「母」を用意した——',
+    introP2: '<strong>針金ママ</strong>: 体は冷たい針金。でも、ミルクを出す。<br><strong>ぬのママ</strong>: ふわふわの布。でも、何も出ない。',
+    introP3: '赤ちゃんはどちらを選んだのか——あなたが、その赤ちゃんになって体験する。',
+    statHeart: "こころ COMFORT",
+    statBody: "からだ NUTRITION",
+    momWire: "針金ママ・ミルク",
+    momCloth: "ぬのママ・ふわふわ",
+    revealH: "ハーロウの実験では...",
+    rowYouCloth: 'あなたが「ぬのママ」を選んだ',
+    rowYouWire: '「針金ママ」を選んだ',
+    rowOptimal: "最適なケアの達成度",
+    rowHarlowCloth: "ハーロウの子ザル · 布",
+    rowHarlowWire: "ハーロウの子ザル · 針金",
+    revealQ1: 'ハーロウが観察した子ザルは、1日の<strong style="color:#ffd9a8">17〜18時間</strong>を「ぬのママ」と過ごし、針金ママには<strong style="color:#ffd9a8">わずか1時間</strong>——ミルクを飲むときだけ立ち寄った。怖いものを見せると、迷わず布のママにしがみついた。',
+    btnReflect: "最後に →",
+    reflectH: "愛は「食」より深い。",
+    reflectQ: 'パンチくんが2026年に教えてくれたこと、ハーロウが1958年に証明したこと——<br><strong>誰かが安全で、暖かくて、いつもそこにいる</strong>。それは栄養とは別の、<em style="color:#ffd9a8;font-style:normal">独立した必要</em>だった。<br><br>私たちが「ぬいぐるみを抱きしめる」のは、子どもじみた習慣じゃない。70年前から、それは正しい行為だった。',
+    askLabel: "そして、ひとつだけ",
+    askText: 'あなたの「ぬのママ」は、まだそこにいますか？<br>ぬいぐるみでも、人でも、ペットでも、毛布でも。<br>それを、今日のうちに、少しだけ大事にしてみてください。',
+    btnRestart: "もう一度",
+    btnHub: "ほかの実験へ",
+    footnote: 'Harlow, H. F. (1958). "The Nature of Love." American Psychologist, 13(12).<br>パンチくん: 2026年2月、千葉県市川市動植物園。',
+    events: [
+      { icon:"💥", text:"大きな音がした！", best:"cloth", fx:"lightning" },
+      { icon:"🍼", text:"おなかが空いた…", best:"wire", fx:null },
+      { icon:"❄️", text:"急に寒くなった", best:"cloth", fx:"snow" },
+      { icon:"👤", text:"知らない顔が近づく", best:"cloth", fx:"shadow" },
+      { icon:"🍼", text:"のどが渇いた", best:"wire", fx:null },
+      { icon:"😨", text:"なんだか不安…", best:"cloth", fx:null },
+      { icon:"⚡", text:"雷が鳴った！", best:"cloth", fx:"lightning" }
+    ],
+    fbGood: ["ぎゅっ。","あんしん。","ふわふわ。","おちついた。","だっこ。"],
+    fbFed:  ["ごくごく。","おなかいっぱい。","のどがうるおう。"],
+    fbMissComfort: ["こころが、まだ揺れている","ぬくもりが足りない…","ふるえが、止まらない"],
+    fbMissNutrition: ["ミルクが必要だった","おなかは、まだ空いている"]
+  },
+  en: {
+    title: "Warmth 1958",
+    subtitle: "ぬくもり · 1958",
+    lede: 'February 2026, Ichikawa Zoo, Japan.<br>A 5-month-old baby macaque<br>called <em>Punch-kun</em><br>refused to let go of his plush.<br><br>Watching him,<br>I remembered an experiment<br>from 70 years ago.',
+    btnNext: "Continue →",
+    btnPlay: "Begin the experiment ▶",
+    introLabel1: "1958 — HARRY HARLOW",
+    introH1: '"Love is not a transaction for milk."',
+    introP1: 'Psychology taught that infants love mothers because mothers feed them. Harry Harlow doubted this. He gave newborn macaques two "mothers"—',
+    introP2: '<strong>Wire Mother</strong>: cold metal frame. But she dispenses milk.<br><strong>Cloth Mother</strong>: soft fabric. But she gives nothing.',
+    introP3: 'Which one did the babies choose? You become the baby and find out.',
+    statHeart: "HEART · COMFORT",
+    statBody: "BODY · NUTRITION",
+    momWire: "Wire Mom · milk",
+    momCloth: "Cloth Mom · warmth",
+    revealH: "In Harlow's experiment...",
+    rowYouCloth: "You chose Cloth Mom",
+    rowYouWire: "You chose Wire Mom",
+    rowOptimal: "Care optimality",
+    rowHarlowCloth: "Harlow's baby · cloth",
+    rowHarlowWire: "Harlow's baby · wire",
+    revealQ1: 'The infants spent <strong style="color:#ffd9a8">17–18 hours a day</strong> with the cloth mother. They visited the wire mother only <strong style="color:#ffd9a8">about 1 hour</strong>, just to feed. When frightened, they ran straight to the cloth.',
+    btnReflect: "Reflect →",
+    reflectH: "Love runs deeper than food.",
+    reflectQ: 'What Punch-kun showed in 2026, what Harlow proved in 1958—<br><strong>someone who is safe, warm, and always there</strong> is a need that stands <em style="color:#ffd9a8;font-style:normal">independent of nutrition</em>.<br><br>The plushie we hold isn\'t childish. It has been the right thing for 70 years.',
+    askLabel: "ONE LAST THING",
+    askText: 'Your "cloth mother"—is she still there?<br>A plush, a person, a pet, a blanket.<br>Today, hold them close, just for a moment.',
+    btnRestart: "Replay",
+    btnHub: "Other experiments",
+    footnote: 'Harlow, H. F. (1958). "The Nature of Love." American Psychologist, 13(12).<br>Punch-kun: Feb 2026, Ichikawa Zoo, Chiba, Japan.',
+    events: [
+      { icon:"💥", text:"A loud bang!", best:"cloth", fx:"lightning" },
+      { icon:"🍼", text:"Hungry…", best:"wire", fx:null },
+      { icon:"❄️", text:"Suddenly cold", best:"cloth", fx:"snow" },
+      { icon:"👤", text:"A strange face approaches", best:"cloth", fx:"shadow" },
+      { icon:"🍼", text:"Thirsty", best:"wire", fx:null },
+      { icon:"😨", text:"Uneasy…", best:"cloth", fx:null },
+      { icon:"⚡", text:"Thunder!", best:"cloth", fx:"lightning" }
+    ],
+    fbGood: ["a hug.","safe.","fluffy.","calm.","held."],
+    fbFed:  ["gulp.","filled.","quenched."],
+    fbMissComfort: ["the heart still trembles","not enough warmth…","the shaking won't stop"],
+    fbMissNutrition: ["needed milk","still hungry"]
+  }
+};
+
+let lang = 'ja';
+function applyLang() {
+  const dict = I18N[lang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key] != null) el.innerHTML = dict[key];
+  });
+  document.documentElement.lang = (lang === 'ja') ? 'ja' : 'en';
+  document.title = dict.title + ' — Pinda Lab';
+}
+document.querySelectorAll('.lang-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.lang-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    lang = b.getAttribute('data-lang');
+    applyLang();
+  });
+});
+
+// ── Scenes ───────────────────────────────────────────────
+const scenes = ['scene-title','scene-intro','scene-game','scene-reveal','scene-reflect'];
+function show(id) {
+  scenes.forEach(s => document.getElementById(s).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+document.getElementById('btn-intro').addEventListener('click', () => show('scene-intro'));
+document.getElementById('btn-start').addEventListener('click', () => startGame());
+document.getElementById('btn-reflect').addEventListener('click', () => show('scene-reflect'));
+document.getElementById('btn-restart').addEventListener('click', () => { resetGame(); show('scene-title'); });
+
+// ── Game state ───────────────────────────────────────────
+let state = null;
+function resetGame() {
+  state = {
+    round: 0,
+    heart: 50,
+    body: 50,
+    clothCount: 0,
+    wireCount: 0,
+    optimal: 0,
+    awaitingChoice: false,
+    currentEvent: null
+  };
+  updateStats();
+}
+
+function updateStats() {
+  document.getElementById('fill-heart').style.width = Math.max(0, Math.min(100, state.heart)) + '%';
+  document.getElementById('fill-body').style.width  = Math.max(0, Math.min(100, state.body))  + '%';
+  document.getElementById('round-counter').textContent =
+    (lang==='ja' ? 'ラウンド ' : 'ROUND ') + (state.round+1) + ' / ' + I18N[lang].events.length;
+}
+
+function startGame() {
+  resetGame();
+  show('scene-game');
+  setTimeout(nextRound, 600);
+}
+
+function nextRound() {
+  const events = I18N[lang].events;
+  if (state.round >= events.length) {
+    showReveal();
+    return;
+  }
+  const ev = events[state.round];
+  state.currentEvent = ev;
+  state.awaitingChoice = true;
+
+  // banner
+  const banner = document.getElementById('stress-banner');
+  document.getElementById('stress-icon').textContent = ev.icon;
+  document.getElementById('stress-text').textContent = ev.text;
+  banner.classList.add('show');
+
+  // fx
+  if (ev.fx === 'lightning') triggerLightning();
+  if (ev.fx === 'snow') triggerSnow();
+  if (ev.fx === 'shadow') triggerShadow();
+
+  // baby tremble for stress
+  if (ev.best === 'cloth') {
+    document.getElementById('baby').classList.add('tremble');
+    setTimeout(() => document.getElementById('baby').classList.remove('tremble'), 1300);
+  }
+
+  updateStats();
+}
+
+function triggerLightning() {
+  const f = document.getElementById('fx-lightning');
+  f.classList.remove('show');
+  void f.offsetWidth;
+  f.classList.add('show');
+  setTimeout(() => f.classList.remove('show'), 800);
+}
+function triggerSnow() {
+  const f = document.getElementById('fx-snow');
+  f.innerHTML = '';
+  for (let i=0; i<14; i++) {
+    const s = document.createElement('div');
+    s.className = 'snowflake';
+    s.textContent = '❄';
+    s.style.left = (Math.random()*95)+'%';
+    s.style.animationDelay = (Math.random()*1)+'s';
+    s.style.fontSize = (10+Math.random()*8)+'px';
+    f.appendChild(s);
+  }
+  f.classList.add('show');
+  setTimeout(() => f.classList.remove('show'), 2400);
+}
+function triggerShadow() {
+  const f = document.getElementById('fx-shadow');
+  f.style.background = 'radial-gradient(circle at 80% 30%, rgba(0,0,0,0.7) 0%, transparent 35%)';
+  f.style.opacity = '0';
+  setTimeout(() => f.style.opacity = '1', 30);
+  setTimeout(() => f.style.opacity = '0', 1600);
+}
+
+function showFeedback(text, good) {
+  const fb = document.getElementById('feedback');
+  fb.textContent = text;
+  fb.classList.toggle('good', !!good);
+  fb.classList.add('show');
+  setTimeout(() => fb.classList.remove('show'), 1100);
+}
+
+function chooseMother(side) {
+  if (!state.awaitingChoice) return;
+  state.awaitingChoice = false;
+
+  const ev = state.currentEvent;
+  const baby = document.getElementById('baby');
+  baby.classList.remove('to-left','to-right','tremble');
+  void baby.offsetWidth;
+  baby.classList.add(side === 'wire' ? 'to-left' : 'to-right');
+
+  // hide banner
+  document.getElementById('stress-banner').classList.remove('show');
+
+  if (side === 'cloth') {
+    state.clothCount++;
+    if (ev.best === 'cloth') {
+      // optimal: comfort needed, comfort given
+      state.heart = Math.min(100, state.heart + 14);
+      state.body  = Math.max(0, state.body - 4);
+      state.optimal++;
+      showFeedback(pick(I18N[lang].fbGood), true);
+    } else {
+      // cloth chosen but body needed milk
+      state.heart = Math.min(100, state.heart + 6);
+      state.body  = Math.max(0, state.body - 12);
+      showFeedback(pick(I18N[lang].fbMissNutrition), false);
+    }
+  } else {
+    state.wireCount++;
+    if (ev.best === 'wire') {
+      // optimal: hunger -> wire
+      state.body  = Math.min(100, state.body + 14);
+      state.heart = Math.max(0, state.heart - 2);
+      state.optimal++;
+      showFeedback(pick(I18N[lang].fbFed), true);
+    } else {
+      // wire chosen during stress
+      state.heart = Math.max(0, state.heart - 14);
+      state.body  = Math.min(100, state.body + 4);
+      showFeedback(pick(I18N[lang].fbMissComfort), false);
+    }
+  }
+
+  state.round++;
+  updateStats();
+
+  setTimeout(() => {
+    baby.classList.remove('to-left','to-right');
+    setTimeout(nextRound, 500);
+  }, 1100);
+}
+
+function pick(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+
+document.getElementById('mom-wire').addEventListener('click',  () => chooseMother('wire'));
+document.getElementById('mom-cloth').addEventListener('click', () => chooseMother('cloth'));
+
+function showReveal() {
+  document.getElementById('player-cloth').textContent = state.clothCount;
+  document.getElementById('player-wire').textContent  = state.wireCount;
+  const total = I18N[lang].events.length;
+  const pct = Math.round((state.optimal/total)*100);
+  let badge;
+  if (pct >= 85) badge = (lang==='ja') ? '⭐ 直感的' : '⭐ Intuitive';
+  else if (pct >= 60) badge = (lang==='ja') ? '🌱 学んでいる' : '🌱 Learning';
+  else badge = (lang==='ja') ? '🍼 試行錯誤中' : '🍼 Exploring';
+  document.getElementById('player-score').textContent = pct + '%  ' + badge;
+  show('scene-reveal');
+}
+
+// init
+applyLang();
+resetGame();
+</script>
+
+</body>
+</html>
